@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <title>CAD App</title>
+
+  <style>
+    body {
+      margin:0;
+      display:flex;
+      flex-direction:column;
+      height:100vh;
+      background:#020617;
+      color:white;
+      font-family:sans-serif;
+    }
+
+    /* TOP TOOLBAR */
+  
+    .toolbar { 
+
+      height:50px;
+      background:#1e293b;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px;
+    }
+
+    select, button {
+      padding:8px;
+      background:#0f172a;
+      color:white;
+      border:none;
+      border-radius:6px;
+    }
+
+    button:hover { background:#334155; }
+
+    canvas {
+      flex:1;
+      display:block;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="toolbar">
+  <button onclick="toggle3D()">Toggle 3D</button>
+  <select onchange="setTool(this.value)">
+    <option>2D Shapes</option>
+    <option value="line">Line</option>
+    <option value="rect">Square</option>
+    <option value="circle">Circle</option>
+  </select>
+
+  <select onchange="setTool(this.value)">
+    <option>3D Shapes</option>
+    <option value="sphere">Sphere</option>
+    <option value="cube">Cube</option>
+    <option value="cube">Cube</option>
+    <option value="cone">Cone</option>
+    <option value="cylinder">Cylinder</option>
+  </select>
+
+  <button onclick="tool='move'">Move</button>
+  <button onclick="tool='scale'">Scale</button>
+  <button onclick="tool='delete'">Delete</button>
+  <button onclick="tool='extrude'">Extrude</button>
+  <button onclick="tool='fill'">Fill</button>
+  <button onclick="tool='orbit'">Orbit</button>
+</div>
+
+<canvas id="canvas"></canvas>
+<div id="threeContainer" style="display:none; width:100%; height:100%;"></div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let tool = "line";
+let shapes = [];
+let start = null;
+let offset = {x:0,y:0};
+
+/* RESIZE */
+function resize(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight - 50;
+  draw();
+}
+window.addEventListener("resize",resize);
+resize();
+
+function setTool(t){ tool=t; }
+
+/* GRID + AXIS */
+function drawGrid(){
+  ctx.strokeStyle="#1e293b";
+  for(let x=0;x<canvas.width;x+=25){
+    ctx.beginPath();
+    ctx.moveTo(x+offset.x,0);
+    ctx.lineTo(x+offset.x,canvas.height);
+    ctx.stroke();
+  }
+  for(let y=0;y<canvas.height;y+=25){
+    ctx.beginPath();
+    ctx.moveTo(0,y+offset.y);
+    ctx.lineTo(canvas.width,y+offset.y);
+    ctx.stroke();
+  }
+
+  /* AXIS */
+  ctx.strokeStyle="red";
+  ctx.beginPath();
+  ctx.moveTo(canvas.width/2,0);
+  ctx.lineTo(canvas.width/2,canvas.height);
+  ctx.stroke();
+
+  ctx.strokeStyle="green";
+  ctx.beginPath();
+  ctx.moveTo(0,canvas.height/2);
+  ctx.lineTo(canvas.width,canvas.height/2);
+  ctx.stroke();
+}
+
+/* DRAW SHAPES */
+function drawShapes(){
+  ctx.strokeStyle="white";
+
+  shapes.forEach(s=>{
+    if(s.type==="line"){
+      ctx.beginPath();
+      ctx.moveTo(s.x1,s.y1);
+      ctx.lineTo(s.x2,s.y2);
+      ctx.stroke();
+    }
+
+    if(s.type==="rect"){
+      ctx.strokeRect(s.x,s.y,s.w,s.h);
+    }
+
+    if(s.type==="circle"){
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.stroke();
+    }
+  });
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawGrid();
+  drawShapes();
+}
+
+/* MOUSE */
+canvas.onmousedown=e=>{
+  start={x:e.offsetX,y:e.offsetY};
+};
+
+canvas.onmouseup=e=>{
+  if(!start)return;
+
+  let end={x:e.offsetX,y:e.offsetY};
+
+  if(tool==="line"){
+    shapes.push({type:"line",x1:start.x,y1:start.y,x2:end.x,y2:end.y});
+  }
+
+  if(tool==="rect"){
+    shapes.push({type:"rect",x:start.x,y:start.y,w:end.x-start.x,h:end.y-start.y});
+  }
+
+  if(tool==="circle"){
+    let r=Math.hypot(end.x-start.x,end.y-start.y);
+    shapes.push({type:"circle",x:start.x,y:start.y,r});
+  }
+
+  start=null;
+  draw();
+};
+
+/* ORBIT (PAN) */
+canvas.onmousemove=e=>{
+  if(tool==="orbit" && start){
+    offset.x += e.movementX;
+    offset.y += e.movementY;
+    draw();
+  }
+};
+</script>
+
+</body>
+</html>
+<script>
+let is3D = false;
+let scene, camera, renderer;
+let objects = [];
+
+function toggle3D() {
+  is3D = !is3D;
+
+  document.getElementById("canvas").style.display = is3D ? "none" : "block";
+  document.getElementById("threeContainer").style.display = is3D ? "block" : "none";
+
+  if (is3D && !renderer) {
+    init3D();
+  }
+}
+
+function init3D() {
+  const container = document.getElementById("threeContainer");
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x020617);
+
+  camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(5, 5, 5);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  container.appendChild(renderer.domElement);
+
+  // LIGHT
+  const light = new THREE.DirectionalLight(0xffffff, 1);
+  light.position.set(5, 10, 5);
+  scene.add(light);
+
+  const ambient = new THREE.AmbientLight(0x404040);
+  scene.add(ambient);
+
+  // GRID
+  const grid = new THREE.GridHelper(50, 50);
+  scene.add(grid);
+
+  animate();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/examples/js/controls/OrbitControls.js"></script>

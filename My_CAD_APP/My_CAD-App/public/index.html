@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000814" />
+    <meta name="description" content="CADX - Browser-based 2D and 3D CAD application. Design and 3D print from your browser." />
+
+    <!-- Preconnect to Google Fonts for faster load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Prevent favicon 404 error -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23000814'/><text y='72' x='12' font-size='72' font-family='monospace' font-weight='900' fill='%2300f5d4'>C</text></svg>" />
+
+    <title>CADX — Browser CAD Platform</title>
+
+    <style>
+      /* Prevent flash of white before React loads */
+      body {
+        margin: 0;
+        padding: 0;
+        background: #000814;
+        color: #e0fbfc;
+        font-family: sans-serif;
+      }
+
+      /* Loading spinner shown before React mounts */
+      #loading-screen {
+        position: fixed;
+        inset: 0;
+        background: #000814;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 0.5s ease;
+      }
+
+      #loading-screen .logo {
+        font-family: monospace;
+        font-size: 3rem;
+        font-weight: 900;
+        color: #00f5d4;
+        text-shadow: 0 0 20px rgba(0, 245, 212, 0.8);
+        letter-spacing: 0.2em;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      #loading-screen .sub {
+        font-family: monospace;
+        font-size: 0.8rem;
+        color: #4a8fa8;
+        letter-spacing: 0.3em;
+        margin-top: 12px;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; text-shadow: 0 0 20px rgba(0,245,212,0.8); }
+        50% { opacity: 0.6; text-shadow: 0 0 40px rgba(0,245,212,0.4); }
+      }
+
+      /* Spinner ring */
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 2px solid rgba(0, 245, 212, 0.1);
+        border-top-color: #00f5d4;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-top: 24px;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading screen shown while React is starting up -->
+    <div id="loading-screen">
+      <div class="logo">CADX</div>
+      <div class="sub">INITIALIZING SYSTEM</div>
+      <div class="spinner"></div>
+    </div>
+
+    <!-- React mounts here -->
+    <div id="root"></div>
+
+    <!-- Hide loading screen once React has loaded -->
+    <script>
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          var loader = document.getElementById('loading-screen');
+          if (loader) {
+            loader.style.opacity = '0';
+            setTimeout(function() { loader.style.display = 'none'; }, 500);
+          }
+        }, 600);
+      });
+    </script>
+  </body>
+</html>
+<style>
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+  }
+</style><style>
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+  }
+</style>

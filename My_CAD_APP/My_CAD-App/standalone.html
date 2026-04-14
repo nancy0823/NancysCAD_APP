@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CADX</title>
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }
+    body {
+      height:100vh;
+      overflow:hidden;
+      background: radial-gradient(circle at center, #020617, #020617, #020617);
+      color:white;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      position:absolute;
+      top:0;
+      width:100%;
+      height:70px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:0 40px;
+      background:rgba(0,0,0,0.4);
+      backdrop-filter:blur(10px);
+      box-shadow:0 0 20px rgba(0,150,255,0.2);
+    }
+
+    .logo {
+      font-size:22px;
+      color:#38bdf8;
+      text-shadow:0 0 10px #38bdf8;
+    }
+
+    .nav-links a {
+      margin-left:25px;
+      color:white;
+      text-decoration:none;
+      transition:.3s;
+    }
+
+    .nav-links a:hover {
+      color:#22d3ee;
+      text-shadow:0 0 8px #22d3ee;
+    }
+
+    /* HERO */
+    .hero {
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      z-index:2;
+      position:relative;
+    }
+
+    h1 {
+      font-size:60px;
+      text-shadow:0 0 20px rgba(0,200,255,0.5);
+    }
+
+    p {
+      margin:20px 0;
+      color:#cbd5f5;
+    }
+
+    .btn {
+      padding:15px 35px;
+      font-size:18px;
+      border:none;
+      border-radius:12px;
+      background:linear-gradient(135deg,#0ea5e9,#14b8a6);
+      color:white;
+      cursor:pointer;
+      box-shadow:0 0 20px rgba(14,165,233,0.6);
+      transition:.3s;
+    }
+
+    .btn:hover {
+      transform:scale(1.08);
+      box-shadow:0 0 30px rgba(20,184,166,0.8);
+    }
+
+    /* GLOWING ORBS */
+    .orb {
+      position:absolute;
+      border-radius:50%;
+      filter:blur(80px);
+      opacity:0.6;
+      animation:float 10s infinite ease-in-out;
+    }
+
+    .orb1 { width:300px; height:300px; background:#0ea5e9; top:20%; left:10%; }
+    .orb2 { width:250px; height:250px; background:#14b8a6; bottom:20%; right:10%; animation-delay:2s; }
+    .orb3 { width:200px; height:200px; background:#38bdf8; top:60%; left:50%; animation-delay:4s; }
+
+    @keyframes float {
+      0%,100% { transform:translateY(0); }
+      50% { transform:translateY(-40px); }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="logo">Interactive CAD</div>
+  <div class="nav-links">
+    <a href="#">About</a>
+    <a href="#">Instructions</a>
+    <a href="cad.html">Launch CAD</a>
+  </div>
+</div>
+
+<div class="hero">
+  <h1>Welcome To CADX!</h1>
+  <p>Beginner friendly CAD 2D & 3D tools</p>
+  <button class="btn" onclick="window.location.href='cad.html'">
+    Launch CAD
+  </button>
+</div>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000814" />
+    <meta name="description" content="CADX - Browser-based 2D and 3D CAD application. Design and 3D print from your browser." />
+
+    <!-- Preconnect to Google Fonts for faster load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Prevent favicon 404 error -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23000814'/><text y='72' x='12' font-size='72' font-family='monospace' font-weight='900' fill='%2300f5d4'>C</text></svg>" />
+
+    <title>CADX — Browser CAD Platform</title>
+
+    <style>
+      /* Prevent flash of white before React loads */
+      body {
+        margin: 0;
+        padding: 0;
+        background: #000814;
+        color: #e0fbfc;
+        font-family: sans-serif;
+      }
+
+      /* Loading spinner shown before React mounts */
+      #loading-screen {
+        position: fixed;
+        inset: 0;
+        background: #000814;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 0.5s ease;
+      }
+
+      #loading-screen .logo {
+        font-family: monospace;
+        font-size: 3rem;
+        font-weight: 900;
+        color: #00f5d4;
+        text-shadow: 0 0 20px rgba(0, 245, 212, 0.8);
+        letter-spacing: 0.2em;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      #loading-screen .sub {
+        font-family: monospace;
+        font-size: 0.8rem;
+        color: #4a8fa8;
+        letter-spacing: 0.3em;
+        margin-top: 12px;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; text-shadow: 0 0 20px rgba(0,245,212,0.8); }
+        50% { opacity: 0.6; text-shadow: 0 0 40px rgba(0,245,212,0.4); }
+      }
+
+      /* Spinner ring */
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 2px solid rgba(0, 245, 212, 0.1);
+        border-top-color: #00f5d4;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-top: 24px;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading screen shown while React is starting up -->
+    <div id="loading-screen">
+      <div class="logo">CADX</div>
+      <div class="sub">INITIALIZING SYSTEM</div>
+      <div class="spinner"></div>
+    </div>
+
+    <!-- React mounts here -->
+    <div id="root"></div>
+
+    <!-- Hide loading screen once React has loaded -->
+    <script>
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          var loader = document.getElementById('loading-screen');
+          if (loader) {
+            loader.style.opacity = '0';
+            setTimeout(function() { loader.style.display = 'none'; }, 500);
+          }
+        }, 600);
+      });
+    </script>
+  </body>
+</html>
+<style>
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+  }
+</style><style>
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+  }
+</style>
